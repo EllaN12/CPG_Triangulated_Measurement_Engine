@@ -15,10 +15,27 @@ What Instacart does not provide, and is therefore added later
     dates         only `days_since_prior_order` — gaps are real, the calendar is not provided
     prices        no prices at all
     media         no spend, no impressions, no exposure
-Each of those is generated in `generate_cpg_data.py` and labelled in `provenance.json`. 
+
+Geography, calendar and media are generated in `generate_cpg_data.py`; the two prices
+are declared in `config.py` and applied there. All four are labelled in
+`provenance.json`, so no layer can be mistaken for measured.
+
+What this module writes
+-----------------------
+    real_brand_orders.parquet     1,004,015 real orders containing a brand SKU
+    real_users.parquet              145,343 real users who buy the brand
+    real_brand_skus.parquet             967 real brand product ids
+    real_layer_manifest.json      the source fingerprint and brand definition
+
+The manifest is the second job, and it is what keeps the first one honest. It records a
+SHA-256 of each of the four source CSVs this module reads, plus the brand definition
+applied to them. `generate_cpg_data.py` re-checks both before building a panel and
+refuses to proceed if either has moved — otherwise updating the CSVs and forgetting to
+re-run this script would build a new panel on an old extract, with every REAL label
+downstream still printing and nothing anywhere disagreeing.
 
 Run once:  python data/build_real_baskets.py   (~3 min over 32.4M line items)
-
+Re-run it whenever the source CSVs or the brand definition above change.
 """
 #%%
 from __future__ import annotations
