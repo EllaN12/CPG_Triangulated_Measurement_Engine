@@ -1,0 +1,112 @@
+<!doctype html><html><head><meta charset="utf-8">
+<title>CPG Measurement — Executive Brief</title><style>
+ body{font:15px/1.55 -apple-system,Segoe UI,Roboto,sans-serif;color:#1b2330;
+   max-width:940px;margin:2rem auto;padding:0 1.5rem;background:#fff}
+ h1{font-size:1.6rem;margin:0 0 .2rem} h2{font-size:1.05rem;margin:1.8rem 0 .5rem;
+   color:#0f5c5c;border-bottom:2px solid #d7e3e3;padding-bottom:.25rem}
+ .sub{color:#5a6b7c;margin:0 0 1.2rem}
+ .kpis{display:flex;gap:.75rem;flex-wrap:wrap;margin:1rem 0}
+ .kpi{flex:1 1 170px;border:1px solid #ccd6e4;border-radius:10px;padding:.7rem .85rem}
+ .kpi .v{font-size:1.45rem;font-weight:700} .kpi .l{color:#5a6b7c;font-size:.82rem}
+ table{border-collapse:collapse;width:100%;font-size:.88rem;margin:.4rem 0 .2rem}
+ th,td{border-bottom:1px solid #e3e9f1;padding:.4rem .5rem;text-align:left}
+ th{background:#f4f7fc;font-weight:600} td.n,th.n{text-align:right}
+ .note{color:#5a6b7c;font-size:.82rem;margin:.3rem 0 0}
+ .flag{background:#fff8e6;border-left:3px solid #c8891a;padding:.55rem .8rem;
+   margin:.5rem 0;font-size:.9rem}
+ .rec{background:#f0f7f2;border-left:3px solid #1a5c34;padding:.7rem .9rem;margin:.8rem 0}
+</style></head><body>
+
+<h1>Unifying off-platform media and closed-loop retail media</h1>
+<p class=sub>Triangulated measurement across Google Ads and Instacart &middot;
+30 DMAs &times; 156 weeks &middot;
+generated 08 Sep 2026</p>
+
+<div class=kpis>
+  <div class=kpi><div class=l>Media spend</div><div class=v>$6.9M</div></div>
+  <div class=kpi><div class=l>Incremental revenue</div><div class=v>$17.1M</div></div>
+  <div class=kpi><div class=l>Blended iROAS</div><div class=v>2.48x</div></div>
+  <div class=kpi><div class=l>Reallocation upside</div><div class=v>$0.99M/yr</div></div>
+</div>
+
+<h2>The finding</h2>
+<p><b>Last-touch attribution credits media with
+55% more conversions than media caused.</b>
+Only 45% of purchases were media-driven at
+all; every path model tested assigns 100% of them to a channel. The models disagree
+with one another by 2&ndash;4&times; on individual channels, and all of them share the
+same 55% error &mdash; which choosing between them
+does not fix.</p>
+
+<p>The geo experiment resolves what the attribution stack cannot. Doubling YouTube
+spend in 10 matched markets returned a marginal iROAS of
+<b>1.49</b>
+(TBR p&nbsp;=&nbsp;0.0000). The same test
+on Search returned <b>0.87</b>, which cannot be
+distinguished from zero. <b>The next Search dollar is not measurably productive; the
+next YouTube dollar is.</b></p>
+
+<h2>Three measurements of the same media</h2>
+<table><tr><th>Channel</th><th class=n>MMM naive</th><th class=n>MMM +GQV</th>
+<th class=n>MMM calibrated</th><th class=n>Geo marginal</th>
+<th class=n>Last-touch credit</th><th class=n>Truth</th></tr><tr><td>youtube</td><td class=n>2.26x</td><td class=n><b>2.26x</b></td><td class=n>2.25x</td><td class=n>1.49x</td><td class=n>2.01x</td><td class=n>2.10x</td></tr><tr><td>search</td><td class=n>1.68x</td><td class=n><b>1.58x</b></td><td class=n>1.63x</td><td class=n>0.87x</td><td class=n>1.73x</td><td class=n>1.35x</td></tr><tr><td>shopping</td><td class=n>4.62x</td><td class=n><b>4.75x</b></td><td class=n>4.93x</td><td class=n>&mdash;</td><td class=n>1.72x</td><td class=n>1.75x</td></tr><tr><td>sponsored products</td><td class=n>2.96x</td><td class=n><b>2.81x</b></td><td class=n>3.17x</td><td class=n>&mdash;</td><td class=n>3.27x</td><td class=n>1.55x</td></tr><tr><td>display banner</td><td class=n>1.56x</td><td class=n><b>1.58x</b></td><td class=n>3.25x</td><td class=n>&mdash;</td><td class=n>7.38x</td><td class=n>0.85x</td></tr><tr><td>shoppable video</td><td class=n>2.72x</td><td class=n><b>2.76x</b></td><td class=n>2.76x</td><td class=n>&mdash;</td><td class=n>0.62x</td><td class=n>1.90x</td></tr></table>
+<p class=note>Average and marginal returns are different quantities: the MMM columns are
+three-year averages, the geo column is the next dollar. Truth is the planted value the
+harness scores against. <b>The bolded column is the model these recommendations use, and
+it is the controlled fit, not the calibrated one.</b> Feeding the experiment back as a
+Bayesian prior — the step this architecture is built around — converged and still made
+recovery worse (-0.374 mean absolute error,
+ranking from +0.49 to &minus;0.20), because the marginal-ROI prior setting is global and
+drags the four untested channels onto a family that constrains them less. Test every
+channel you intend to calibrate, or calibrate none.</p>
+
+<h2>Acquisition</h2>
+<p>Composition is a clean-room question, not a geo-test one &mdash; new customers are
+~10% of purchases and 20 markets
+cannot see the difference, while 2.7M journeys can.
+<b>Sponsored Products acquires new-to-brand customers at
+9.9% of its conversions against
+4.4% for youtube</b> &mdash;
+2.2&times; the rate, on a
+baseline of 5.5%.</p>
+<table><tr><th>Acquired via</th><th class=n>Customers</th><th class=n>52-week LTV</th>
+<th class=n>CAC</th><th class=n>LTV:CAC</th><th class=n>Payback</th></tr><tr><td>shoppable video</td><td class=n>5,497</td><td class=n>$53.72</td><td class=n>$31.38</td><td class=n>1.71x</td><td class=n>17 mo</td></tr><tr><td>sponsored products</td><td class=n>15,425</td><td class=n>$33.91</td><td class=n>$23.49</td><td class=n>1.44x</td><td class=n>20 mo</td></tr><tr><td>shopping</td><td class=n>5,808</td><td class=n>$40.55</td><td class=n>$50.52</td><td class=n>0.80x</td><td class=n>36 mo</td></tr><tr><td>display banner</td><td class=n>1,579</td><td class=n>$47.50</td><td class=n>$63.95</td><td class=n>0.74x</td><td class=n>38 mo</td></tr><tr><td>youtube</td><td class=n>5,330</td><td class=n>$66.11</td><td class=n>$111.90</td><td class=n>0.59x</td><td class=n>48 mo</td></tr><tr><td>search</td><td class=n>10,284</td><td class=n>$37.68</td><td class=n>$68.29</td><td class=n>0.55x</td><td class=n>52 mo</td></tr></table>
+<p class=note>CAC is charged against the acquisition-attributable share of spend, not
+the whole line. LTV is a measured 52-week forward sum on
+62,426 mature cohorts; 24,856
+recent cohorts are excluded as censored.</p>
+
+<h2>Recommendation</h2>
+<div class=rec><b>Reallocate at flat budget for $993,835/year in incremental
+revenue ($417,411 contribution margin).</b> Moves are bounded to &plusmn;30% per
+channel &mdash; a media constraint, not a modelling one.</div>
+<table><tr><th>Channel</th><th class=n>Current/wk</th><th class=n>Recommended/wk</th>
+<th class=n>Move</th></tr><tr><td>shoppable video</td><td class=n>$3,372</td><td class=n>$4,385</td><td class=n>+30%</td></tr><tr><td>shopping</td><td class=n>$5,917</td><td class=n>$7,692</td><td class=n>+30%</td></tr><tr><td>sponsored products</td><td class=n>$6,756</td><td class=n>$7,603</td><td class=n>+13%</td></tr><tr><td>youtube</td><td class=n>$12,731</td><td class=n>$13,718</td><td class=n>+8%</td></tr><tr><td>search</td><td class=n>$13,712</td><td class=n>$9,596</td><td class=n>-30%</td></tr><tr><td>display banner</td><td class=n>$1,686</td><td class=n>$1,179</td><td class=n>-30%</td></tr></table>
+
+<h2>What this rests on, and what it does not</h2>
+<div class=flag><b>2 of
+6 channels carry a measured marginal iROAS.</b>
+shopping, sponsored products, display banner, shoppable video
+are modelled only. Test before moving them materially.</div>
+<div class=flag><b>Carryover outlives a short test.</b> Measuring YouTube only inside
+the flight reports 1.01
+against 1.12 with an
+8-week post-period &mdash;
+10% of the effect lands after
+the spend stops. Geo tests that close when the flight closes systematically understate
+upper funnel.</div>
+<div class=flag><b>Shopping is not recovered by the model.</b> Its estimate sits at
+4.75x against a true 1.75x, with the interval
+nowhere near it, at every baseline-flexibility setting tested. Treat any Shopping
+recommendation as unsupported until a geo test covers it.</div>
+<div class=flag><b>Minimum detectable effect:</b>
+search 2.07%, youtube 2.08%
+of baseline at 80% power. A null result inside that band means the test was too small,
+not that the channel does not work.</div>
+
+<p class=note style="margin-top:1.6rem">Household behaviour is resampled from the
+Instacart Online Grocery Shopping Dataset 2017 (206,209 real households). Media,
+response and calendar are simulated so estimators can be scored against a known truth;
+syndicated POS stands in for NielsenIQ/Circana and no licensed data is used or
+redistributed. Full provenance in <code>data/provenance.json</code>.</p>
+</body></html>

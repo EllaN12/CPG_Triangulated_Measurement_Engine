@@ -1,0 +1,137 @@
+{
+  "generated_with_seed": 20260905,
+  "baskets_and_orders": {
+    "status": "REAL",
+    "source": "instacart_2017_real_users",
+    "detail": "every baseline transaction is a real Instacart order containing at least one of 967 real brand SKUs; brand units, basket size, reorder flags and inter-order gaps are measured, not generated. Media-incremental orders draw a real basket from the same log, so only their OCCURRENCE is planted.",
+    "real_users": 145343,
+    "real_orders_placed": 862576,
+    "brand_skus": 967,
+    "category_aisles": [
+      "yogurt",
+      "packaged cheese",
+      "milk",
+      "soy lactosefree",
+      "cream",
+      "butter"
+    ]
+  },
+  "geography_and_calendar": {
+    "status": "ASSUMED",
+    "detail": "Instacart records neither market nor date. DMA is assigned by population share; cohort start weeks are drawn proportional to the market demand index, and each user's real inter-order gaps are then played forward unchanged."
+  },
+  "prices": {
+    "status": "ASSUMED",
+    "detail": "brand unit $5.50, other basket items $3.30 \u2014 Instacart records units only"
+  },
+  "calendar_and_media": {
+    "status": "PLANTED",
+    "detail": "spend, flighting, response, adstock and saturation are generated so estimators can be scored against a known truth"
+  },
+  "syndicated_pos": {
+    "status": "PLANTED",
+    "detail": "stands in for NielsenIQ/Circana weekly DMA sales; no licensed data is used or redistributed"
+  },
+  "dma_population_weights": {
+    "status": "ASSUMED",
+    "detail": "indicative market sizes, not licensed Nielsen DMA rankings"
+  },
+  "cpm_ctr_benchmarks": {
+    "status": "ASSUMED",
+    "cpm": {
+      "youtube": 11.5,
+      "search": 38.0,
+      "shopping": 26.0,
+      "sponsored_products": 9.0,
+      "display_banner": 6.5,
+      "shoppable_video": 18.0
+    },
+    "ctr": {
+      "youtube": 0.006,
+      "search": 0.041,
+      "shopping": 0.019,
+      "sponsored_products": 0.034,
+      "display_banner": 0.004,
+      "shoppable_video": 0.011
+    }
+  },
+  "row_counts": {
+    "dma_week_media": 28080,
+    "dma_week_outcomes": 4680,
+    "households": 145343,
+    "transactions": 1594171,
+    "exposures": 14999994
+  },
+  "exposure_panel": {
+    "households": 14428,
+    "share_of_base": 0.1,
+    "detail": "path analysis runs on a 10% measurement panel, as clean-room attribution does at scale"
+  },
+  "experiment_truth": {
+    "search_lift": {
+      "channel": "search",
+      "incremental_spend": 150870.05,
+      "incremental_revenue_test_only": 45280.21,
+      "incremental_revenue": 45803.74,
+      "incremental_revenue_full_tail": 45803.74,
+      "marginal_iroas": 0.3036,
+      "marginal_iroas_test_only": 0.3001,
+      "carryover_truncation_pct": 0.0114,
+      "average_iroas_planted": 1.35
+    },
+    "youtube_lift": {
+      "channel": "youtube",
+      "incremental_spend": 150038.6,
+      "incremental_revenue_test_only": 151162.46,
+      "incremental_revenue": 167351.09,
+      "incremental_revenue_full_tail": 167659.15,
+      "marginal_iroas": 1.1154,
+      "marginal_iroas_test_only": 1.0075,
+      "carryover_truncation_pct": 0.0984,
+      "average_iroas_planted": 2.1
+    }
+  },
+  "realised_ntb_rate_by_channel": {
+    "youtube": 0.0454,
+    "search": 0.0848,
+    "shopping": 0.0784,
+    "sponsored_products": 0.0958,
+    "display_banner": 0.077,
+    "shoppable_video": 0.0601
+  },
+  "planted_truth": {
+    "iroas": {
+      "youtube": 2.1,
+      "search": 1.35,
+      "shopping": 1.75,
+      "sponsored_products": 1.55,
+      "display_banner": 0.85,
+      "shoppable_video": 1.9
+    },
+    "adstock": {
+      "youtube": 0.62,
+      "search": 0.1,
+      "shopping": 0.18,
+      "sponsored_products": 0.08,
+      "display_banner": 0.35,
+      "shoppable_video": 0.48
+    },
+    "acquisition_propensity": {
+      "youtube": 0.58,
+      "search": 0.24,
+      "shopping": 0.31,
+      "sponsored_products": 0.19,
+      "display_banner": 0.35,
+      "shoppable_video": 0.47
+    },
+    "instacart_share": {
+      "youtube": 0.28,
+      "search": 0.41,
+      "shopping": 0.46,
+      "sponsored_products": 0.93,
+      "display_banner": 0.88,
+      "shoppable_video": 0.9
+    },
+    "search_demand_elasticity": 0.9
+  }
+}

@@ -1,0 +1,24 @@
+# Python 3.11 — Meridian requires >=3.11, and TensorFlow does not ship wheels for 3.13
+# on macOS arm64. `python3.11 -m venv .venv` is step 1 of the runbook for that reason.
+
+numpy>=1.26
+pandas>=2.0
+pyarrow>=14.0
+scipy>=1.11
+scikit-learn>=1.3
+matplotlib>=3.7
+statsmodels>=0.14          # DiD with cluster-robust standard errors (Phase 3)
+
+# Phase 2. Pulls TensorFlow and TensorFlow Probability — this is the heavy install
+# (~600MB) and the reason the runbook backgrounds it.
+google-meridian>=2.0
+
+# Phase 5. 1.60 is the floor: the app uses width="stretch" and st.segmented_control.
+streamlit>=1.60
+
+# Gemini rewrites the agent's grounded text into plainer language. Optional in the
+# sense that the app works fully without it — the deterministic text IS the answer and
+# every guardrail holds either way — but installed by default so the sidebar toggle is
+# usable rather than permanently greyed out.
+google-genai>=1.0
+# google-cloud-bigquery>=3.17   # to run sql/ against a real project
