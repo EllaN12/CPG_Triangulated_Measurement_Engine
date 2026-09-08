@@ -77,6 +77,7 @@ Wrote:
   real_brand_orders.parquet    1,004,015 real brand orders
   real_users.parquet             145,343 real users who buy the brand
   real_brand_skus.parquet            967 real brand SKUs
+  real_layer_manifest.json               source fingerprint + brand definition
 
   brand orders per user ..... 6.9 (median 4)
   brand units per order ..... 1.42
@@ -91,6 +92,61 @@ provenance claim false while everything downstream kept working.
 
 ---
 
+## When the raw data changes, everything downstream is stale
+
+The chain is one-directional, and every hop is a file on disk:
+
+```
+  data/instacart_raw/*.csv
+        │  build_real_baskets.py
+        ▼
+  real_brand_orders / real_users / real_brand_skus.parquet  + real_layer_manifest.json
+        │  generate_cpg_data.py          ← verifies the manifest against the source
+        ▼
+  households / transactions / exposures / dma_week_*.parquet + provenance.json
+        │  models/feature_store.py
+        ▼
+  feature_store_dma_week.parquet
+        │  run_pipeline.py               ← fit cache keyed on a feature-store hash
+        ▼
+  MMM fits → measurement_marts.json → app, agent, one-pager
+```
+
+**Update the CSVs and every box below them is stale.** Re-run steps 1, 2, 3 and 6 in
+order. Nothing is salvageable halfway: the panel is built on the extract, the feature
+store on the panel, the fits on the feature store.
+
+Two guards enforce this, and they were added because only one of the four hops used to
+detect it:
+
+- **`generate_cpg_data.py` re-hashes the source on every run** (713MB in ~0.5s) and
+  compares it to `real_layer_manifest.json`. A changed CSV, or a changed brand
+  definition — the aisle list, SKU share or seed in `build_real_baskets.py` — raises
+  and names what moved. Without it, updating the CSVs and forgetting the extractor
+  would build a new panel on an old extract, with every `REAL` label in
+  `provenance.json` still printing and nothing anywhere disagreeing.
+- **`run_pipeline.py` keys its fit cache on a fingerprint of the feature store**, so a
+  changed panel forces a refit rather than serving a 14.5-hour fit of different data.
+
+`provenance.json` records the source fingerprint and the brand definition the panel was
+built from, so the "REAL" claim is checkable against the bytes on disk rather than
+taken on trust.
+
+To check staleness without rebuilding anything:
+
+```bash
+.venv/bin/python -c "
+import sys; sys.path.insert(0,'.'); sys.path.insert(0,'data')
+import json, build_real_baskets as B
+from config import CFG
+m = json.load(open('data/real_layer_manifest.json'))
+cur = B.source_fingerprint(CFG.instacart_raw)['combined_sha256']
+rec = m['source_fingerprint']['combined_sha256']
+print('UP TO DATE' if cur == rec else f'STALE — extract {rec[:16]} vs source {cur[:16]}')"
+```
+
+---
+
 ## Step 2 — Generate the panel (25 s)
 
 ```bash
@@ -100,6 +156,8 @@ provenance claim false while everything downstream kept working.
 Expected:
 
 ```
+[1/7] Verifying the real layer against its source...
+      source 65bced653b6fec51 · 1,004,015 real brand orders
 [1/7] Latent demand and query volume...
 [2/7] Real users and real order placement...
       145,343 real users · 862,576 real brand orders on calendar

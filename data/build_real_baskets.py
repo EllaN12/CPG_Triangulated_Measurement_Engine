@@ -23,6 +23,8 @@ Run once:  python data/build_real_baskets.py   (~3 min over 32.4M line items)
 #%%
 from __future__ import annotations
 
+import hashlib
+import json
 import sys
 from pathlib import Path
 
@@ -44,6 +46,49 @@ BRAND_SEED = 7
 OUT_ORDERS = CFG.data_dir / "real_brand_orders.parquet"
 OUT_USERS = CFG.data_dir / "real_users.parquet"
 OUT_SKUS = CFG.data_dir / "real_brand_skus.parquet"
+MANIFEST = CFG.data_dir / "real_layer_manifest.json"
+
+# Files whose contents define the extract. `order_products__train.csv` is deliberately
+# absent: this pipeline never reads it, so a change to it is not a reason to invalidate
+# anything downstream.
+SOURCE_FILES = ("products.csv", "aisles.csv", "orders.csv", "order_products__prior.csv")
+
+
+def source_fingerprint(raw: Path) -> dict:
+    """SHA-256 every source file the extract actually reads.
+
+    713MB hashes in about half a second, which is cheap enough to do on every run of
+    both the extractor and the generator — so "did the raw data change under us?" stops
+    being a question anyone has to remember to ask.
+
+    Size alone would not do. A regenerated or re-downloaded CSV can be byte-different at
+    identical length, and mtime changes on a copy that has not changed at all. Content
+    is the only thing that answers the question being asked.
+    """
+    files = {}
+    combined = hashlib.sha256()
+    for name in SOURCE_FILES:
+        p = raw / name
+        h = hashlib.sha256()
+        with p.open("rb") as fh:
+            for chunk in iter(lambda: fh.read(8 << 20), b""):
+                h.update(chunk)
+        digest = h.hexdigest()
+        files[name] = {"bytes": p.stat().st_size, "sha256": digest}
+        combined.update(f"{name}:{digest}".encode())
+    return {"files": files, "combined_sha256": combined.hexdigest()}
+
+
+def brand_definition() -> dict:
+    """The knobs that decide WHICH real orders count as the brand's.
+
+    Changing any of these invalidates the extract just as surely as changing the CSVs,
+    and it is the easier mistake to make because it is a one-line edit rather than a
+    713MB download.
+    """
+    return {"category_aisles": list(CATEGORY_AISLES),
+            "brand_sku_share": BRAND_SKU_SHARE,
+            "brand_seed": BRAND_SEED}
 
 
 def main() -> None:
@@ -60,6 +105,8 @@ def main() -> None:
             f"fallback would leave every REAL provenance claim downstream in place "
             f"while it quietly stopped being true.")
     CFG.data_dir.mkdir(parents=True, exist_ok=True)
+    fingerprint = source_fingerprint(raw)
+    print(f"      fingerprint: {fingerprint['combined_sha256'][:16]}")
 
     print("[1/5] Products and the brand SKU set...")
     products = pd.read_csv(raw / "products.csv")
@@ -123,10 +170,24 @@ def main() -> None:
     users.to_parquet(OUT_USERS, index=False)
     brand[["product_id", "aisle", "department_id"]].to_parquet(OUT_SKUS, index=False)
 
+    # The manifest is what makes the whole chain auditable: it pins the exact bytes
+    # this extract was built from and the brand definition applied to them. The
+    # generator re-checks it before touching the parquet, so a changed source cannot
+    # quietly produce a panel that mixes two vintages.
+    MANIFEST.write_text(json.dumps({
+        "source_dir": str(raw),
+        "source_fingerprint": fingerprint,
+        "brand_definition": brand_definition(),
+        "outputs": {"real_brand_orders": int(len(ob)),
+                    "real_users": int(len(users)),
+                    "real_brand_skus": int(len(brand))},
+    }, indent=2))
+
     print(f"\nWrote:")
     print(f"  {OUT_ORDERS.name:26s} {len(ob):>10,} real brand orders")
     print(f"  {OUT_USERS.name:26s} {len(users):>10,} real users who buy the brand")
     print(f"  {OUT_SKUS.name:26s} {len(brand):>10,} real brand SKUs")
+    print(f"  {MANIFEST.name:26s} {'':>10s} source fingerprint + brand definition")
     print(f"\n  brand orders per user ..... {users['brand_orders'].mean():.1f} "
           f"(median {users['brand_orders'].median():.0f})")
     print(f"  brand units per order ..... {ob['brand_units'].mean():.2f}")

@@ -244,6 +244,7 @@ CPG_Triangulated_Measurement_Engine/
 ├── run_pipeline.py              # five phases -> outputs/measurement_marts.json
 ├── RUNBOOK.md                   # step by step, with expected output
 ├── data/
+│   ├── instacart_raw/           # the 713MB source (git-ignored, download from Kaggle)
 │   ├── build_real_baskets.py    # Phase 0 — extracts the REAL Instacart basket layer
 │   └── generate_cpg_data.py     # Phase 1 — 16.4M rows across four streams
 ├── sql/
@@ -290,4 +291,10 @@ Iterating on anything downstream of the model? `run_pipeline.py --quick` finishe
 unconverged r-hat so nothing can quote it as one.
 
 Python **3.11**: Meridian requires ≥3.11 and TensorFlow has no 3.13 wheels for macOS
-arm64. [RUNBOOK.md](RUNBOOK.md) has the rest.
+arm64.
+
+**If the raw CSVs change, everything downstream is stale** — panel, feature store, MMM
+fits, marts. The generator re-hashes the 713MB source on every run (~0.5s) and refuses
+to build on an extract that no longer matches it, naming the file that moved; the
+pipeline keys its fit cache on a feature-store fingerprint for the same reason. See
+[RUNBOOK.md](RUNBOOK.md) for the dependency chain and a staleness check.

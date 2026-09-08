@@ -1,5 +1,36 @@
 {
   "generated_with_seed": 20260905,
+  "source_fingerprint": "65bced653b6fec516a6737d03015edeec747f92c770faf9968d7f93c2e76e3ad",
+  "source_files": {
+    "products.csv": {
+      "bytes": 2166953,
+      "sha256": "abc61fdd748003d280ae49cc5d71b65380805ab1ca55dba96fd9a49295ea78b9"
+    },
+    "aisles.csv": {
+      "bytes": 2603,
+      "sha256": "2c5f4677761907d3a3ca01edd2d2abe67c147cc60e4905e68736d5f9f3046067"
+    },
+    "orders.csv": {
+      "bytes": 108968645,
+      "sha256": "92a60ced67ac33bd82271f66ff9675374f69482d17a0e1442ba42caa8b3bff89"
+    },
+    "order_products__prior.csv": {
+      "bytes": 577550706,
+      "sha256": "27b59dc9cf0d485f55e64e0bc9c5d6fb077ae167f8dfeab9246a03b5b0186359"
+    }
+  },
+  "brand_definition": {
+    "category_aisles": [
+      "yogurt",
+      "packaged cheese",
+      "milk",
+      "soy lactosefree",
+      "cream",
+      "butter"
+    ],
+    "brand_sku_share": 0.35,
+    "brand_seed": 7
+  },
   "baskets_and_orders": {
     "status": "REAL",
     "source": "instacart_2017_real_users",

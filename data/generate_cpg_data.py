@@ -91,6 +91,59 @@ LAG_DAYS = {"youtube": (2, 13), "search": (0, 2), "shopping": (0, 3),
 
 
 
+# ---------------------------------------------------------------- staleness guard
+def _check_real_layer() -> dict:
+    """Refuse to build a panel on a real layer that no longer matches its source.
+
+    The dependency chain is one-directional and every hop is a file on disk:
+
+        raw CSVs -> real_*.parquet -> panel -> feature store -> MMM fits -> marts
+
+    Only the last hop was self-invalidating: `run_pipeline.py` keys its fit cache on a
+    fingerprint of the feature store, so a changed panel forces a refit. Everything
+    upstream of that was trust. Update the raw CSVs, forget to re-run the extractor,
+    and this module would happily build a 2026 panel on a 2025 extract — with every
+    "REAL" label in `provenance.json` still printing, and nothing anywhere disagreeing.
+
+    Re-hashing 713MB costs about half a second, so the check runs every time rather
+    than being a flag someone has to remember.
+    """
+    manifest_path = CFG.data_dir / "real_layer_manifest.json"
+    if not manifest_path.exists():
+        raise FileNotFoundError(
+            "data/real_layer_manifest.json is missing — run "
+            "`python data/build_real_baskets.py` first. The panel is built ON the real "
+            "extract and cannot be built without knowing which source produced it.")
+
+    manifest = json.loads(manifest_path.read_text())
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import build_real_baskets as BRB
+
+    current = BRB.source_fingerprint(CFG.instacart_raw)
+    recorded = manifest["source_fingerprint"]
+    if current["combined_sha256"] != recorded["combined_sha256"]:
+        changed = [n for n, v in current["files"].items()
+                   if recorded["files"].get(n, {}).get("sha256") != v["sha256"]]
+        raise ValueError(
+            f"The Instacart source has changed since the real layer was extracted.\n"
+            f"  changed: {', '.join(changed)}\n"
+            f"  extract: {recorded['combined_sha256'][:16]}\n"
+            f"  source : {current['combined_sha256'][:16]}\n"
+            f"Re-run `python data/build_real_baskets.py`, then this script. Everything "
+            f"downstream — panel, feature store, MMM fits, marts, one-pager — is built "
+            f"on that extract and must be rebuilt with it.")
+
+    if manifest["brand_definition"] != BRB.brand_definition():
+        raise ValueError(
+            f"The brand definition changed since the extract was built.\n"
+            f"  extract: {manifest['brand_definition']}\n"
+            f"  current: {BRB.brand_definition()}\n"
+            f"Re-run `python data/build_real_baskets.py`. Which real orders count as "
+            f"the brand's is a one-line edit and invalidates the extract just as surely "
+            f"as replacing the CSVs.")
+    return manifest
+
+
 # ---------------------------------------------------------------- latent world
 def _latent_demand(rng: np.random.Generator) -> tuple[np.ndarray, np.ndarray]:
     """Category demand by DMA-week, and the query volume it produces.
@@ -734,6 +787,11 @@ def main() -> None:
     rng = np.random.default_rng(CFG.seed)
     CFG.data_dir.mkdir(parents=True, exist_ok=True)
 
+    print("[1/7] Verifying the real layer against its source...")
+    manifest = _check_real_layer()
+    print(f"      source {manifest['source_fingerprint']['combined_sha256'][:16]} · "
+          f"{manifest['outputs']['real_brand_orders']:,} real brand orders")
+
     print("[1/7] Latent demand and query volume...")
     demand, gqv = _latent_demand(rng)
 
@@ -771,6 +829,11 @@ def main() -> None:
 
     prov = {
         "generated_with_seed": CFG.seed,
+        # Which bytes this panel was built from. Without it "REAL" is a label; with it
+        # the claim is checkable against the files on disk.
+        "source_fingerprint": manifest["source_fingerprint"]["combined_sha256"],
+        "source_files": manifest["source_fingerprint"]["files"],
+        "brand_definition": manifest["brand_definition"],
         "baskets_and_orders": {
             "status": "REAL",
             "source": hh.attrs.get("source"),
