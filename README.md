@@ -293,6 +293,34 @@ unconverged r-hat so nothing can quote it as one.
 Python **3.11**: Meridian requires ≥3.11 and TensorFlow has no 3.13 wheels for macOS
 arm64.
 
+### No API key needed
+
+The app is complete without one. Every figure, citation, interval and guardrail is
+identical whether or not Gemini is configured — the agent composes its answers from
+grounded reads over `outputs/measurement_marts.json`, and the model, when present, only
+rephrases text those tools already produced. Clone this, run it with no key, and you see
+the whole project.
+
+The sidebar toggle enables when a key is found, in this order: pasted into the sidebar
+field (session only, never written to disk) → `.streamlit/secrets.toml` → `GOOGLE_API_KEY`
+or `GEMINI_API_KEY` in the environment. A free key from
+[AI Studio](https://aistudio.google.com/apikey) is plenty; the model is rewriting three
+sentences, not doing the analysis.
+
+Two deliberate behaviours worth knowing:
+
+- **Refusals are never sent to the model.** The wording of a guardrail is the guardrail;
+  handing it to an LLM to soften is how a refusal becomes an apology with a workaround
+  in it. Each answer's footer says which it is — *rephrased by Gemini* or *grounded
+  text, verbatim*.
+- **A failed rewrite is shown, not swallowed.** A rejected key surfaces the actual API
+  error and the grounded answer still stands, because "the toggle does nothing" is a
+  worse failure than an error message.
+
+If you deploy this publicly, leave the key unset and let visitors paste their own —
+otherwise every viewer spends your quota, and a portfolio link travels further than you
+expect.
+
 **If the raw CSVs change, everything downstream is stale** — panel, feature store, MMM
 fits, marts. The generator re-hashes the 713MB source on every run (~0.5s) and refuses
 to build on an extract that no longer matches it, naming the file that moved; the
