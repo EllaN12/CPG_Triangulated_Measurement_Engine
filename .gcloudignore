@@ -1,0 +1,40 @@
+# Used by `gcloud run deploy --source`. When this file exists, .gitignore is IGNORED for
+# the upload — which matters here, because .gitignore excludes outputs/*.json and the
+# Dockerfile needs the certified marts.
+
+.venv/
+__pycache__/
+**/__pycache__/
+*.pyc
+.git/
+.gitignore
+.DS_Store
+**/.DS_Store
+.env
+.streamlit/secrets.toml
+
+# The whole data layer. The container reads exactly one file — the certified marts —
+# and it lives in outputs/. The 713MB source, the 65MB panel, the extractor and the
+# generator are all build-time concerns with no runtime role.
+data/
+
+# The modelling layer and everything that only exists to produce the marts.
+models/
+sql/
+run_pipeline.py
+requirements.txt
+
+# Cached MCMC fits (one of them is 14.5 hours of compute, and none of it is needed to
+# serve a result that is already in the marts).
+outputs/_fit_*.json
+
+# The eval harness runs in CI and on a laptop, never in the serving container.
+agent/evaluate.py
+
+# Docs are not part of the runtime image.
+docs/
+*.md
+
+# Stray file from an accidental shell redirect. Excluded so it cannot ride along into
+# a build context.
+35%

@@ -46,8 +46,8 @@ and caches three parquet files; step 2 reads them.
 **The source is `data/instacart_raw/` in this repo** — six CSVs, 713MB, git-ignored.
 Download it from the [Instacart Online Grocery Shopping Dataset
 2017](https://www.kaggle.com/c/instacart-market-basket-analysis/data) and unzip it
-there. `$INSTACART_RAW` overrides the location if you keep the source on a shared
-volume.
+there. Paths are always resolved from the project root (or `$INSTACART_RAW`); nothing
+in the runbook or the manifest embeds a machine-specific `/Users/...` path.
 
 There is deliberately **no fallback to another directory.** An earlier version searched
 sibling checkouts, which meant a missing local copy was not an error — it was a silent
@@ -56,15 +56,21 @@ every "REAL" claim downstream kept printing unchanged and now unverifiable. One 
 echoed on every run, or a hard failure naming the missing files.
 
 ```bash
-# optional override on any machine:
-export INSTACART_RAW=/path/to/instacart_csvs
+# Default — portable: resolves to <repo>/data/instacart_raw (no env var needed).
 .venv/bin/python data/build_real_baskets.py
+
+# Optional override when the CSVs live elsewhere (use $HOME, not /Users/<you>/...):
+# export INSTACART_RAW="$HOME/datasets/instacart_2017"
+# .venv/bin/python data/build_real_baskets.py
+#
+# If you previously set a fake placeholder, clear it first:
+# unset INSTACART_RAW
 ```
 
 Expected:
 
 ```
-      source: /path/to/CPG_Triangulated_Measurement_Engine/data/instacart_raw
+      source: data/instacart_raw
 [1/5] Products and the brand SKU set...
       category 2,764 SKUs -> brand 967 SKUs across 6 aisles
 [2/5] Line items (32.4M rows — this is the slow read)...
@@ -86,9 +92,13 @@ Wrote:
   gap between brand orders .. 19.1 days
 ```
 
-Every figure in that block is measured. If `RAW` cannot find the Instacart CSVs the
-step raises rather than falling back — a silent fallback here would make the entire
-provenance claim false while everything downstream kept working.
+Console and `real_layer_manifest.json` both use the portable form
+`"source_dir": "data/instacart_raw"` (resolved from the project root at runtime). If
+`$INSTACART_RAW` points outside the repo, the print shows that absolute path instead.
+
+Every figure in that block is measured. If the CSVs are missing the step raises rather
+than falling back — a silent fallback here would make the entire provenance claim
+false while everything downstream kept working.
 
 ---
 
@@ -545,6 +555,111 @@ Generated from the marts, so it cannot quote a number the pipeline did not produ
 
 ---
 
+## Step 11 — Deploy to Cloud Run
+
+Project **`media-investment-507417`**, region `us-central1`, service
+`cpg-measurement-engine`.
+
+### What ships, and what does not
+
+The container serves a certified result; it does not compute one. It carries `config.py`,
+`app/`, `agent/` and the **38KB** `outputs/measurement_marts.json` — nothing else. The
+build context is **~120KB across 8 files**:
+
+| Excluded | Size | Why |
+|---|---|---|
+| `data/` | 778 MB | The source and the panel are build-time inputs with no runtime role |
+| `.venv/` | 2.4 GB | — |
+| `models/`, `run_pipeline.py`, `sql/` | — | The modelling layer cannot run in this image and is not asked to |
+| `outputs/_fit_*.json` | — | Cached MCMC, one of it 14.5 hours, none of it needed to serve a finished result |
+| `requirements.txt` | — | Superseded by `requirements-app.txt`, which omits Meridian and TensorFlow (~600MB) |
+
+If the image ever fails at startup with an import error pointing into `models/`, that is
+the signal that a serving module has grown a dependency on the modelling layer. Fix the
+import; do not add the package.
+
+### One-time project setup
+
+```bash
+gcloud auth login
+```
+
+```bash
+gcloud config set project media-investment-507417
+```
+
+```bash
+gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com
+```
+
+### Refresh the artefact before you build
+
+The marts are baked into the image, so a stale `outputs/measurement_marts.json` produces
+a stale deployment that looks perfectly healthy. Confirm what you are about to ship:
+
+```bash
+.venv/bin/python -c "import json; m=json.load(open('outputs/measurement_marts.json')); print('certified', m['generated_at'][:16], '| plan fit', m.get('plan_fit'), '| r-hat', {k: round(v['diagnostics']['max_rhat'],3) for k,v in m['phase2_mmm'].items()})"
+```
+
+Re-run `run_pipeline.py` first if that date is older than your last data or model change.
+
+### Deploy
+
+```bash
+gcloud run deploy cpg-measurement-engine --source . --region us-central1 --allow-unauthenticated --min-instances=0 --memory=1Gi --cpu=1 --port=8080
+```
+
+Or, for a build and deploy pinned in one reproducible config:
+
+```bash
+gcloud builds submit --config cloudbuild.yaml --substitutions=_PROJECT=media-investment-507417
+```
+
+### Verify
+
+```bash
+SERVICE_URL=$(gcloud run services describe cpg-measurement-engine --region us-central1 --format='value(status.url)') && curl -s -o /dev/null -w "health -> HTTP %{http_code}\n" "$SERVICE_URL/_stcore/health" && echo "$SERVICE_URL"
+```
+
+Expected `HTTP 200`. Then open the URL and check all five sections render and the
+sidebar shows `key_off` — see the next section for why that is the correct state.
+
+### The Gemini key: leave it unset
+
+**Do not set `GOOGLE_API_KEY` on a public deployment.** Every visitor would spend your
+quota, and a portfolio link travels further than you expect. The app is complete without
+one: every figure, citation, interval and guardrail is identical, and the sidebar invites
+a visitor to paste their own key, which stays in their browser session.
+
+If you do want a key on a private deployment, put it in Secret Manager rather than an
+environment variable on the revision — `--set-env-vars` values are visible to anyone with
+`run.services.get`:
+
+```bash
+echo -n "YOUR_KEY" | gcloud secrets create gemini-api-key --data-file=- --project media-investment-507417
+```
+
+```bash
+gcloud run services update cpg-measurement-engine --region us-central1 --update-secrets=GOOGLE_API_KEY=gemini-api-key:latest
+```
+
+Then drop `--allow-unauthenticated` and gate access with IAM.
+
+### Cost
+
+Scales to zero between visits. `--min-instances=0` is what makes an idle portfolio demo
+free; setting it to 1 to avoid a cold start is the one change that turns this into a
+standing monthly charge.
+
+### Two failure modes already handled in the image
+
+- **`$PORT`** — Cloud Run injects it and expects the container to listen there.
+  Hardcoding 8501 is the top cause of an unhealthy revision.
+- **CORS/XSRF** — Streamlit's defaults reject their own websocket upgrade behind Cloud
+  Run's TLS proxy, which presents as a blank page rather than an error.
+
+---
+
 ## Troubleshooting
 
 | Symptom | Cause | Fix |
@@ -556,3 +671,7 @@ Generated from the marts, so it cannot quote a number the pipeline did not produ
 | Geo placebo not `clean` | Arms are not matched | Check the snake-draft assignment in `_media_plan` |
 | Path suppression > 50% | Verbatim paths being reported | Dedupe consecutive repeats, truncate to last 4 |
 | App tables render as thin slivers | `st.dataframe` built inside a hidden `st.tabs` container | Already fixed — the app renders one section at a time behind a segmented control |
+| Cloud Run revision unhealthy | Container not listening on `$PORT` | The Dockerfile already uses it; check nothing overrode `--server.port` |
+| Deployed page loads blank | Streamlit's CORS/XSRF rejecting its own websocket behind the TLS proxy | Both are disabled in the Dockerfile's CMD; check it survived an edit |
+| Deployed app shows old numbers | `outputs/measurement_marts.json` was stale at build time | Re-run `run_pipeline.py`, confirm `generated_at`, redeploy — the marts are baked into the image |
+| `ImportError` for scipy/meridian at startup | A serving module grew a dependency on `models/` | Fix the import. Do not add the package to `requirements-app.txt` |

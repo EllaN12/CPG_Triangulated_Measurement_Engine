@@ -1,0 +1,39 @@
+# Explicit build config, for when you want the build and the deploy to be one
+# reproducible artefact rather than an ad-hoc `gcloud run deploy --source .`.
+#
+#   gcloud builds submit --config cloudbuild.yaml \
+#     --substitutions=_PROJECT=media-investment-507417
+#
+# Everything runs in Cloud Build — no local Docker daemon required.
+
+substitutions:
+  _SERVICE: cpg-measurement-engine
+  _REGION: us-central1
+  _PROJECT: media-investment-507417
+
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args: ["build", "-t", "gcr.io/${_PROJECT}/${_SERVICE}:latest", "."]
+
+  - name: gcr.io/cloud-builders/docker
+    args: ["push", "gcr.io/${_PROJECT}/${_SERVICE}:latest"]
+
+  - name: gcr.io/google.com/cloudsdktool/cloud-sdk
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - ${_SERVICE}
+      - --image=gcr.io/${_PROJECT}/${_SERVICE}:latest
+      - --region=${_REGION}
+      - --platform=managed
+      - --allow-unauthenticated
+      - --min-instances=0
+      - --memory=1Gi
+      - --cpu=1
+      - --port=8080
+      # No GOOGLE_API_KEY. Deliberate: see RUNBOOK step 11. A key set here is spent by
+      # every visitor, and a portfolio link travels further than you expect. Visitors
+      # paste their own into the sidebar; without one the app is still complete.
+
+images: ["gcr.io/${_PROJECT}/${_SERVICE}:latest"]

@@ -1,0 +1,20 @@
+# Serving-only dependencies for the Cloud Run image.
+#
+# The modelling stack is deliberately ABSENT — no meridian, no tensorflow, no scipy,
+# no statsmodels, no pyarrow. The container reads one 38KB certified artefact
+# (outputs/measurement_marts.json) and renders it. It never fits a model, never opens a
+# parquet file, and never touches the 713MB Instacart source. Installing Meridian here
+# would add ~600MB to the image to support code that cannot run in it.
+#
+# If an import error appears at startup for something in models/, that is the signal
+# that a serving module has grown a dependency on the modelling layer — fix the import,
+# do not add the package.
+
+streamlit>=1.60
+pandas>=2.0
+numpy>=1.26
+
+# Optional at runtime: the agent imports it lazily and degrades to deterministic text
+# when it is absent or no key is configured. Included so the sidebar toggle is usable
+# for a visitor who pastes their own key.
+google-genai>=1.0
