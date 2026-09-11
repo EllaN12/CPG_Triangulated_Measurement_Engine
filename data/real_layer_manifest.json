@@ -1,5 +1,5 @@
 {
-  "source_dir": "/Users/ellandalla/Documents/GitHub/CPG_Triangulated_Measurement_Engine/data/instacart_raw",
+  "source_dir": "data/instacart_raw",
   "source_fingerprint": {
     "files": {
       "products.csv": {

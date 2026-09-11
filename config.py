@@ -27,6 +27,7 @@ footnote.
 from __future__ import annotations
 
 import os
+import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -34,7 +35,8 @@ ROOT = Path(__file__).resolve().parent
 
 # The raw Instacart CSVs live in THIS project, at data/instacart_raw/ (713MB, six
 # files, git-ignored). `INSTACART_RAW` overrides it for anyone keeping the source on a
-# shared volume.
+# shared volume — use an absolute path OR ~ expansion; never commit a machine-specific
+# /Users/<you>/... string into source or manifests.
 #
 # There used to be a fallback to a sibling checkout. It is gone deliberately: with a
 # fallback in place, a missing local copy is not an error, it is a silent switch to a
@@ -44,10 +46,40 @@ ROOT = Path(__file__).resolve().parent
 _RAW_DEFAULT = ROOT / "data" / "instacart_raw"
 
 
+def _portable_path(path: Path) -> str:
+    """Prefer a ROOT-relative path so manifests travel across machines."""
+    path = path.resolve()
+    try:
+        return str(path.relative_to(ROOT.resolve()))
+    except ValueError:
+        return str(path)
+
+
+def resolve_project_path(stored: str) -> Path:
+    """Resolve a path stored in a manifest: relative to ROOT, else absolute/expanded."""
+    p = Path(stored).expanduser()
+    if not p.is_absolute():
+        p = ROOT / p
+    return p.resolve()
+
+
 def find_instacart_raw() -> Path:
     """Resolve the Instacart CSV directory: `$INSTACART_RAW`, else the project copy."""
-    env = os.environ.get("INSTACART_RAW")
-    return Path(env).expanduser().resolve() if env else _RAW_DEFAULT.resolve()
+    env = os.environ.get("INSTACART_RAW", "").strip()
+    # Treat runbook placeholders / empty as unset so a leftover export does not
+    # block the portable default.
+    if not env or env.startswith("/path/to/") or env == "/path/to/instacart_csvs":
+        if env.startswith("/path/to/"):
+            print(
+                f"warning: INSTACART_RAW={env!r} looks like a placeholder — "
+                f"ignoring it and using {_portable_path(_RAW_DEFAULT)}",
+                file=sys.stderr,
+            )
+        return _RAW_DEFAULT.resolve()
+    p = Path(env).expanduser()
+    if not p.is_absolute():
+        p = ROOT / p
+    return p.resolve()
 
 
 # ---------------------------------------------------------------- channels

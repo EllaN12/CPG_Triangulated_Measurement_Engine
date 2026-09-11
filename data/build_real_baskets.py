@@ -35,7 +35,7 @@ re-run this script would build a new panel on an old extract, with every REAL la
 downstream still printing and nothing anywhere disagreeing.
 
 Run once:  python data/build_real_baskets.py   (~3 min over 32.4M line items)
-Re-run it whenever the source CSVs or the brand definition above change.
+
 """
 #%%
 from __future__ import annotations
@@ -49,7 +49,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from config import CFG
+from config import CFG, _portable_path
 
 
 
@@ -110,7 +110,7 @@ def brand_definition() -> dict:
 
 def main() -> None:
     raw = CFG.instacart_raw
-    print(f"      source: {raw}")
+    print(f"      source: {_portable_path(raw)}")
     needed = ["products.csv", "aisles.csv", "orders.csv", "order_products__prior.csv"]
     missing = [f for f in needed if not (raw / f).exists()]
     if missing:
@@ -192,7 +192,8 @@ def main() -> None:
     # generator re-checks it before touching the parquet, so a changed source cannot
     # quietly produce a panel that mixes two vintages.
     MANIFEST.write_text(json.dumps({
-        "source_dir": str(raw),
+        # ROOT-relative when possible so the manifest is portable across machines.
+        "source_dir": _portable_path(raw),
         "source_fingerprint": fingerprint,
         "brand_definition": brand_definition(),
         "outputs": {"real_brand_orders": int(len(ob)),
