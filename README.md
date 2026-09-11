@@ -27,18 +27,18 @@ approaches:
 
 * **Multi-Touch Attribution (MTA) Identity Collapse**: Third-party cookie deprecation
   and privacy changes have dismantled the identity spine required for user-level
-  pathing [1].
+  pathing.
 * **Marketing Mix Modeling (MMM) Granularity Limits**: While resilient to signal loss,
   traditional MMM cannot resolve weekly tactical decisions and struggles to unmix
-  collinear channels that move together [1].
+  collinear channels that move together.
 * **Retail Media Network (RMN) Over-attribution**: Closed-loop environments (e.g.,
   Instacart) serve ads and record baskets in the same system, making reported returns
   precise but structurally inflated—while leaving upper-funnel drivers (YouTube,
-  Search) completely uncredited [1].
+  Search) completely uncredited.
 
 Because each methodology exhibits distinct, non-overlapping failure modes, true
 incrementality cannot be solved by picking a single "best" model—it requires empirical
-**triangulation** [2].
+**triangulation**.
 
 ---
 
