@@ -34,7 +34,3 @@ agent/evaluate.py
 # Docs are not part of the runtime image.
 docs/
 *.md
-
-# Stray file from an accidental shell redirect. Excluded so it cannot ride along into
-# a build context.
-35%
