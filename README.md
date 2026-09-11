@@ -286,7 +286,7 @@ CPG_Triangulated_Measurement_Engine/
 python3.11 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python data/build_real_baskets.py    # 3 min, once — the real basket layer
 .venv/bin/python data/generate_cpg_data.py     # 25s, 16.4M rows
-.venv/bin/python run_pipeline.py               # 15+ hrs — see RUNBOOK step 6
+.venv/bin/python run_pipeline.py               # 15+ hrs — see RUNBOOK step 5
 .venv/bin/streamlit run app/streamlit_app.py
 ```
 

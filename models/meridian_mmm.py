@@ -174,7 +174,7 @@ def fit(fs: pd.DataFrame, tag: str, use_gqv: bool = True,
         # intercept absorbs the media effect instead, collapsing every ROI toward its
         # prior. Chosen by iROAS RECOVERY on the synthetic harness — which is a luxury
         # this project has and a real engagement does not, where the honest substitute
-        # is out-of-sample holdout plus an experiment. See RUNBOOK step 4.
+        # is out-of-sample holdout plus an experiment. See RUNBOOK step 5.
         knots=knots,
     )
     mmm = model.Meridian(input_data=data, model_spec=model_spec)
