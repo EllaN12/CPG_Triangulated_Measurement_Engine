@@ -35,6 +35,7 @@ sys.path.insert(0, str(ROOT))
 
 from config import CFG, CHANNELS, OFF_PLATFORM, ON_PLATFORM
 from agent import measurement_agent as MA
+from app import brief as BRIEF
 
 st.set_page_config(page_title="CPG Triangulated Measurement Engine", layout="wide")
 
@@ -682,6 +683,20 @@ with st.sidebar:
                        "paste it above, or set `GOOGLE_API_KEY`.")
 
     st.divider()
+
+    @st.cache_data(show_spinner=False)
+    def _brief_pdf(generated_at: str) -> bytes:
+        # Keyed on the marts' timestamp so the cached PDF can never outlive the numbers
+        # on the page. Composed from the same dict the sections render from.
+        return BRIEF.render_pdf(BRIEF.compose(M))
+
+    st.download_button(
+        "Download executive brief (PDF)", data=_brief_pdf(M["generated_at"]),
+        file_name=f"cpg_measurement_brief_{M['generated_at'][:10]}.pdf",
+        mime="application/pdf", icon=":material/download:", width="stretch",
+        help="Two pages, generated from the same certified marts as every figure on "
+             "this page. It cannot say something the dashboard does not.")
+
     st.caption(_t(f"Marts certified {M['generated_at'][:16]} · pipeline runtime "
                   f"{M['runtime_seconds']:.0f}s"))
 

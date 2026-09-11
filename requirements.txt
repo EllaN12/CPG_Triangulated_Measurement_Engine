@@ -21,4 +21,9 @@ streamlit>=1.60
 # every guardrail holds either way — but installed by default so the sidebar toggle is
 # usable rather than permanently greyed out.
 google-genai>=1.0
+
+# The executive brief as a PDF — a real artefact the pipeline writes and the app serves
+# from a download button, rather than "open the HTML and print it". Pure Python, no
+# system libraries; that is why it is reportlab and not weasyprint.
+reportlab>=4.0
 # google-cloud-bigquery>=3.17   # to run sql/ against a real project

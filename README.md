@@ -43,7 +43,7 @@ a compromise.
 | **2** | What is each channel worth on average? | Google Meridian — hierarchical geo Bayesian MMM, fitted three ways |
 | **3** | What is the next dollar worth? | 3-arm matched-market geo test, TBR + DiD, market-bootstrap intervals, power analysis |
 | **4** | Who was reached, and in what order? | Markov removal vs last/first/linear/position, k-anonymity enforced |
-| **5** | What should we do about it? | Meridian's budget optimiser, 52-week LTV/CAC cohorts, forecast, planner + grounded agent |
+| **5** | What should we do about it? | Meridian's budget optimiser, 52-week LTV/CAC cohorts, forecast, planner + grounded agent, downloadable PDF brief |
 
 ---
 
@@ -262,11 +262,13 @@ CPG_Triangulated_Measurement_Engine/
 │   ├── measurement_agent.py     # grounded RAG agent, 3 policy rules in Python
 │   └── evaluate.py              # 13 cases, 5 axes; refusals graded as strictly as answers
 ├── app/
-│   └── streamlit_app.py         # 5-section planner, agent on every section
+│   ├── streamlit_app.py         # 5-section planner, agent on every section
+│   └── brief.py                 # the executive brief: one content layer, HTML + PDF renderers
 └── docs/
     ├── architecture.md          # the data-flow diagram
-    ├── build_one_pager.py       # executive brief, generated from the marts
-    └── one_pager.html           # the generated brief (print to PDF)
+    ├── build_one_pager.py       # executive brief CLI — writes HTML and PDF
+    ├── one_pager.html           # the generated brief
+    └── one_pager.pdf            # the same brief as a two-page PDF
 ```
 
 ---

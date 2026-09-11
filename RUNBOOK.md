@@ -544,14 +544,31 @@ return.
 
 ---
 
-## Step 10 — The executive one-pager
+## Step 10 — The executive brief (HTML + PDF)
 
 ```bash
 .venv/bin/python docs/build_one_pager.py
-open docs/one_pager.html
 ```
 
-Generated from the marts, so it cannot quote a number the pipeline did not produce.
+Expected:
+
+```
+Wrote docs/one_pager.html (9 KB)
+Wrote docs/one_pager.pdf (9 KB)
+```
+
+Both files come from one `compose()` pass over the marts in `app/brief.py`, so they
+cannot disagree with each other or with the dashboard. The PDF is built natively with
+reportlab — two pages, A4, with a page footer naming the artefact it was generated
+from — rather than by printing the HTML, which would depend on whose browser and which
+print settings.
+
+**The app serves the same PDF from a sidebar button**, generated on the fly from the
+marts it has loaded and cached on their timestamp, so a visitor downloads a brief that
+matches the page they are looking at.
+
+**Acceptance:** open `docs/one_pager.pdf`. The KPI row, the bolded MMM +GQV column, the
+recommendation callout with its moves table on the same page, and four flag boxes.
 
 ---
 
