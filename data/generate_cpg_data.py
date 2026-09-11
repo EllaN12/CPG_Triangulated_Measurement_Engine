@@ -8,7 +8,7 @@ Four streams, generated from ONE latent world so they reconcile with each other:
     1P conversions       household-level Instacart transactions with NTB flags,
                          basket size and brand units, plus an exposure log
     syndicated POS       weekly omnichannel sales by DMA — the ground-truth outcome
-                         a syndicated provider (NielsenIQ/Circana) would sell you
+                         froma syndicated provider (NielsenIQ/Circana) 
 
 What is REAL, what is PLANTED
 -----------------------------
