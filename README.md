@@ -22,16 +22,23 @@ intends. **It made recovery worse, for a reason worth knowing** — see finding 
 
 ## The problem
 
-Multi-touch attribution is failing: third-party cookie deprecation and platform privacy
-changes have taken the identity spine out from under it. Marketing mix modelling
-survives that, but it cannot resolve weekly tactical decisions and it cannot separate
-channels that move together. Retail media networks like Instacart close the loop on
-conversions — the same system serves the ad and records the basket — which makes their
-reported returns both precise and structurally over-stated, while leaving upper-funnel
-media (YouTube, Search) measured by nobody.
+Modern measurement frameworks face structural failures across all single-method
+approaches:
 
-Each method fails differently. That is what makes triangulation the answer rather than
-a compromise.
+* **Multi-Touch Attribution (MTA) Identity Collapse**: Third-party cookie deprecation
+  and privacy changes have dismantled the identity spine required for user-level
+  pathing [1].
+* **Marketing Mix Modeling (MMM) Granularity Limits**: While resilient to signal loss,
+  traditional MMM cannot resolve weekly tactical decisions and struggles to unmix
+  collinear channels that move together [1].
+* **Retail Media Network (RMN) Over-attribution**: Closed-loop environments (e.g.,
+  Instacart) serve ads and record baskets in the same system, making reported returns
+  precise but structurally inflated—while leaving upper-funnel drivers (YouTube,
+  Search) completely uncredited [1].
+
+Because each methodology exhibits distinct, non-overlapping failure modes, true
+incrementality cannot be solved by picking a single "best" model—it requires empirical
+**triangulation** [2].
 
 ---
 
